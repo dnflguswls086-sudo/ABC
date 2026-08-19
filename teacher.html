@@ -137,7 +137,7 @@ function render(){
   </div>
   <div>
    <div class="card"><h2>🎂 생일 등록</h2><div class="tiny">형식: 08-25 처럼 월-일만 입력</div><div class="birthgrid" style="margin-top:8px">${STUDENTS.map(n=>`<div class="birthrow"><b>${n}</b><input value="${esc(S.birthdays[n]||'')}" placeholder="MM-DD" onchange="S.birthdays['${n}']=this.value.trim();save()"></div>`).join("")}</div></div>
-   <div class="card"><h2>⏱️ 타이머</h2><div class="timerlabel">${esc(S.timer.label)}</div><div class="timer">${fmt(S.timer.remaining)}</div>
+   <div class="card"><h2>⏱️ 타이머</h2><div class="timerlabel" id="teacherTimerLabel">${esc(S.timer.label)}</div><div class="timer" id="teacherTimerValue">${fmt(S.timer.remaining)}</div>
     <div class="row"><button class="btn" onclick="preset(60,'1분')">1분</button><button class="btn" onclick="preset(300,'5분')">5분</button><button class="btn" onclick="preset(600,'쉬는시간')">10분</button><button class="btn" onclick="preset(900,'정리시간')">15분</button></div>
     <div class="tinputs"><input id="tl" value="${esc(S.timer.label)}" placeholder="제목"><input id="tm" type="number" placeholder="분"><input id="ts" type="number" placeholder="초"></div>
     <div class="row"><button class="btn blue" onclick="applyTimer()">설정</button><button class="btn green" onclick="startTimer()">시작</button><button class="btn" onclick="pauseTimer()">일시정지</button><button class="btn red" onclick="resetTimer()">초기화</button></div>
@@ -161,5 +161,19 @@ function pauseTimer(){timerSync();S.timer.running=false;S.timer.lastTick=null;sa
 function resetTimer(){S.timer.running=false;S.timer.lastTick=null;S.timer.remaining=S.timer.duration;save();render()}
 function openDisplay(){window.open('display.html','nanchoDisplay')}
 function backup(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='난초반_듀얼PLUS_백업.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-window.addEventListener("storage",()=>{S=load();render()});render();tick=setInterval(()=>{timerSync();render()},1000);
+window.addEventListener("storage",(e)=>{
+  if(e.key===KEY || e.key===KEY+"-ping"){
+    S=load();
+    render();
+  }
+});
+render();
+
+tick=setInterval(()=>{
+  timerSync();
+  const tv=document.getElementById("teacherTimerValue");
+  const tl=document.getElementById("teacherTimerLabel");
+  if(tv) tv.textContent=fmt(S.timer.remaining);
+  if(tl) tl.textContent=S.timer.label || "타이머";
+},250);
 </script></body></html>
