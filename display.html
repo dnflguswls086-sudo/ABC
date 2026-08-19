@@ -1,0 +1,150 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>난초반 학생용 DUAL+</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap');
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#9fcaff,#eef8ff 45%,#d9f0de 45%,#71ce8e);color:#33455a;font-family:"Gowun Dodum",sans-serif}
+.wrap{min-height:100vh;padding:18px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;background:rgba(255,255,255,.93);padding:14px 18px;border-radius:22px;box-shadow:0 12px 30px rgba(47,75,112,.14)}
+.title{font:700 clamp(44px,6vw,80px)/.9 Gaegu,cursive}.clock{text-align:right}.date{font-size:14px;color:#74839a;font-weight:900}.time{font:700 clamp(38px,5vw,68px) Gaegu,cursive}
+.state{margin-top:12px;padding:12px 18px;border-radius:18px;background:#fff3bb;border:2px solid #edd46d;text-align:center;font:700 clamp(30px,4vw,52px) Gaegu,cursive}
+.birthday{margin-top:12px;padding:12px 18px;border-radius:18px;background:#fff0f6;border:2px solid #efb4cd;text-align:center;font:700 clamp(30px,4vw,52px) Gaegu,cursive;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.01)}}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.left,.right{display:grid;gap:14px;align-content:start}.card{background:rgba(255,255,255,.95);border-radius:24px;padding:16px;box-shadow:0 12px 28px rgba(47,75,112,.13)}
+h2{margin:0 0 8px;font:700 clamp(28px,3vw,42px) Gaegu,cursive}
+.bigtext{min-height:145px;padding:16px;border-radius:19px;white-space:pre-wrap;font:700 clamp(32px,4vw,58px)/1.2 Gaegu,cursive;background:#fff7fa;border:2px dashed #efb5cc}.lunch{background:#fff9e8;border-color:#f2d27c;color:#735d23}.blue{background:#f5faff;border-color:#bdd4ef;color:#526a87}.green{background:#f5fff8;border-color:#bde4c6;color:#52725c}
+.timerbox{text-align:center}.timerlabel{font:700 clamp(32px,4vw,52px) Gaegu,cursive}.timer{font:700 clamp(85px,12vw,170px)/.9 Gaegu,cursive;color:#496d93}.tstate{font-size:14px;color:#78899e;font-weight:900}
+.next{padding:14px;border-radius:17px;background:#fff4cf;border:1px solid #ecd584;font:700 clamp(25px,3vw,40px) Gaegu,cursive}.small{font-family:"Gowun Dodum";font-size:12px;color:#7a899a;font-weight:900}
+.todo,.events{display:grid;gap:8px}.todoitem,.eventitem{padding:11px 13px;border-radius:13px;background:#f5f9fc;font-size:17px}.todoitem.done{text-decoration:line-through;background:#edf9f0;color:#768a7b}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.role{padding:10px;border-radius:14px;background:#f8fbfd;border:1px solid #e0e7ed}.rtitle{font:700 20px Gaegu,cursive}.rnames{font-size:11px;margin-top:4px;line-height:1.5}.done{color:#3a8756;font-weight:900}
+.monthbirth{font-size:15px;line-height:1.7}.praise{padding:14px;border-radius:17px;background:#fff8dd;border:1px solid #efd88a;font:700 clamp(23px,3vw,38px) Gaegu,cursive}.praise small{display:block;font-family:"Gowun Dodum";font-size:13px;margin-top:6px;color:#7d6d3f}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.roles{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.wrap{padding:6px}.top{align-items:flex-start}.roles{grid-template-columns:1fr}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+
+const STUDENTS = ["강승효", "김동윤", "김주원", "양지완", "이서준", "이영현", "이이안", "이지환", "이호진", "정민준", "정윤후", "하이준", "고서진", "김리재", "박나윤", "박서은", "송윤하", "이가빈", "임엘린", "정단우", "정이현", "조서윤", "최인아", "김나현"];
+const ROLES = [{"name": "급식", "count": 4, "emoji": "🍱"}, {"name": "뒷정리 도우미", "count": 2, "emoji": "🧽"}, {"name": "시간표", "count": 1, "emoji": "🗓️"}, {"name": "태블릿(고정자리)", "count": 2, "emoji": "💻"}, {"name": "연필깎이", "count": 1, "emoji": "✏️"}, {"name": "에어컨담당", "count": 1, "emoji": "❄️"}, {"name": "공기청정기", "count": 1, "emoji": "🌿"}, {"name": "우유", "count": 2, "emoji": "🥛"}, {"name": "물티슈&휴지", "count": 1, "emoji": "🧻"}, {"name": "경기어린이", "count": 2, "emoji": "📰"}, {"name": "칠판지우기", "count": 1, "emoji": "🧹"}, {"name": "심부름", "count": 1, "emoji": "📨"}, {"name": "도서정리", "count": 1, "emoji": "📚"}, {"name": "일반시민", "count": 2, "emoji": "🙂"}, {"name": "문집정리", "count": 2, "emoji": "📘"}];
+const KEY = "nancho-dual-master-plus-v1";
+const PERIODS = [
+ {label:"1교시",start:"09:00",end:"09:40"},
+ {label:"2교시",start:"09:50",end:"10:30"},
+ {label:"3교시",start:"10:40",end:"11:20"},
+ {label:"4교시",start:"11:30",end:"12:10"},
+ {label:"5교시",start:"13:10",end:"13:50"},
+ {label:"6교시",start:"14:00",end:"14:40"}
+];
+function fresh(){
+ return {
+  seats:[...STUDENTS],
+  roleAssignments:Object.fromEntries(ROLES.map((r,i)=>[i,Array.from({length:r.count},()=>({name:"",done:false}))])),
+  points:Object.fromEntries(STUDENTS.map(n=>[n,0])),
+  warnings:Object.fromEntries(STUDENTS.map(n=>[n,0])),
+  logs:Object.fromEntries(STUDENTS.map(n=>[n,[]])),
+  birthdays:Object.fromEntries(STUDENTS.map(n=>[n,""])),
+  morningNotice:"좋은 아침이에요!\\n가방 정리와 숙제 제출부터 시작해요 ☀️",
+  lunch:"오늘의 급식을 입력해 주세요 🍱",
+  announcement:"오늘도 즐겁게 생활해요!\\n다음 시간 준비물을 꼭 확인하세요 🌸",
+  lifeBookText:"생활본 작성할 친구는 쉬는시간에 차분히 적어주세요 ✏️",
+  praise:{students:[],message:""},
+  classState:"쉬는시간 🧸",
+  events:[],
+  todos:[{text:"아침 숙제 제출하기",done:false},{text:"다음 수업 준비물 챙기기",done:false}],
+  timetable:PERIODS.map((p,i)=>({subject:["국어","수학","과학","사회","음악","체육"][i]})),
+  timer:{label:"쉬는시간",duration:600,remaining:600,running:false,lastTick:null}
+ };
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY); if(!raw) return fresh();
+  const x=JSON.parse(raw), b=fresh();
+  Object.assign(b,x);
+  STUDENTS.forEach(n=>{
+    b.points[n]=Number(x.points?.[n]||0);
+    b.warnings[n]=Number(x.warnings?.[n]||0);
+    b.logs[n]=Array.isArray(x.logs?.[n])?x.logs[n]:[];
+    b.birthdays[n]=String(x.birthdays?.[n]||"");
+  });
+  ROLES.forEach((r,i)=>{
+    if(Array.isArray(x.roleAssignments?.[i])){
+      b.roleAssignments[i]=Array.from({length:r.count},(_,j)=>{
+        const it=x.roleAssignments[i][j];
+        if(it && typeof it==="object") return {name:String(it.name||""),done:!!it.done};
+        return {name:String(it||""),done:false};
+      });
+    }
+  });
+  if(!b.praise || typeof b.praise!=="object") b.praise={students:[],message:""};
+  if(!Array.isArray(b.praise.students)) b.praise.students=[];
+  if(!Array.isArray(b.events)) b.events=[];
+  return b;
+ }catch(e){return fresh()}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(S));
+ try{localStorage.setItem(KEY+"-ping",String(Date.now()));}catch(e){}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+function roleOf(n){for(let i=0;i<ROLES.length;i++) if(S.roleAssignments[i].some(x=>x.name===n)) return ROLES[i].name; return "미배정";}
+function roleAssigned(){return Object.values(S.roleAssignments).flat().map(x=>x.name).filter(Boolean).length;}
+function roleDone(){return Object.values(S.roleAssignments).flat().filter(x=>x.done).length;}
+function fmt(sec){sec=Math.max(0,Math.floor(sec||0));return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;}
+function timerSync(){
+ if(S.timer.running && S.timer.lastTick){
+  const diff=Math.floor((Date.now()-S.timer.lastTick)/1000);
+  if(diff>0){
+    S.timer.remaining=Math.max(0,S.timer.remaining-diff);
+    S.timer.lastTick=Date.now();
+    if(S.timer.remaining<=0){S.timer.running=false;S.timer.remaining=0;}
+    save();
+  }
+ }
+}
+function hm(hm){const [h,m]=hm.split(":").map(Number);return h*60+m;}
+function periodStatus(){
+ const d=new Date(), now=d.getHours()*60+d.getMinutes();
+ let current=null,next=null;
+ PERIODS.forEach((p,i)=>{
+  if(now>=hm(p.start)&&now<=hm(p.end)) current={index:i,...p,subject:S.timetable?.[i]?.subject||""};
+  if(!next && now<hm(p.start)) next={index:i,...p,subject:S.timetable?.[i]?.subject||""};
+ });
+ if(!next && current && PERIODS[current.index+1]){const i=current.index+1;next={index:i,...PERIODS[i],subject:S.timetable?.[i]?.subject||""};}
+ return {current,next};
+}
+function todayBirthdays(){
+ const d=new Date(), md=`${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ return STUDENTS.filter(n=>S.birthdays[n]===md);
+}
+function monthBirthdays(){
+ const d=new Date(), mm=String(d.getMonth()+1).padStart(2,"0");
+ return STUDENTS.filter(n=>String(S.birthdays[n]||"").startsWith(mm+"-"))
+   .sort((a,b)=>S.birthdays[a].localeCompare(S.birthdays[b]));
+}
+
+let S=load(), interval=null;
+function render(){
+ timerSync();
+ const ps=periodStatus(), bdays=todayBirthdays(), mb=monthBirthdays();
+ document.getElementById("app").innerHTML=`
+  <div class="top"><div class="title">🌸 난초반 오늘</div><div class="clock"><div class="date">${new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"})}</div><div class="time">${new Date().toLocaleTimeString("ko-KR",{hour12:false})}</div></div></div>
+  <div class="state">🚦 ${esc(S.classState||"쉬는시간 🧸")}</div>
+  ${bdays.length?`<div class="birthday">🎂 오늘은 ${bdays.map(esc).join(", ")}의 생일이에요! 축하해요 🎉</div>`:""}
+  <div class="grid">
+   <div class="left">
+    <div class="card"><h2>☀️ 아침 알림</h2><div class="bigtext">${esc(S.morningNotice)}</div></div>
+    <div class="card"><h2>🍱 오늘의 급식</h2><div class="bigtext lunch">${esc(S.lunch)}</div></div>
+    <div class="card"><h2>📢 오늘의 안내사항</h2><div class="bigtext blue">${esc(S.announcement)}</div></div>
+    <div class="card"><h2>📝 생활본 작성</h2><div class="bigtext green">${esc(S.lifeBookText)}</div></div>
+    ${(S.praise.students.length||S.praise.message)?`<div class="card"><h2>🌟 오늘의 칭찬</h2><div class="praise">${S.praise.students.length?S.praise.students.map(esc).join(" · ")+" 🌟":""}<small>${esc(S.praise.message||"")}</small></div></div>`:""}
+   </div>
+   <div class="right">
+    <div class="card timerbox"><div class="timerlabel">⏱️ ${esc(S.timer.label)}</div><div class="timer">${fmt(S.timer.remaining)}</div><div class="tstate">${S.timer.running?"진행 중":"대기 중"}</div></div>
+    <div class="card"><h2>📚 다음 수업</h2><div class="next">${ps.current?`지금은 ${ps.current.label} ${esc(ps.current.subject)}`:(ps.next?`다음은 ${ps.next.label} ${esc(ps.next.subject)}`:"오늘 수업이 거의 끝났어요!")}<div class="small">${ps.next?`${ps.next.start} 시작`:""}</div></div></div>
+    <div class="card"><h2>📅 오늘 일정</h2><div class="events">${S.events.length?S.events.map(e=>`<div class="eventitem">${esc(e.time||"")} ${esc(e.text||"")}</div>`).join(""):`<div class="eventitem">특별 일정이 없어요 😊</div>`}</div></div>
+    <div class="card"><h2>✅ 해야 할 일</h2><div class="todo">${S.todos.map(t=>`<div class="todoitem ${t.done?'done':''}">${t.done?'✅':'⬜'} ${esc(t.text)}</div>`).join("")}</div></div>
+    <div class="card"><h2>🎂 이번 달 생일</h2><div class="monthbirth">${mb.length?mb.map(n=>`${esc(S.birthdays[n].slice(3))}일 · ${esc(n)}`).join("<br>"):"이번 달 생일 등록 없음"}</div></div>
+    <div class="card"><h2>🌈 1인 1역 진행</h2><div class="roles">${ROLES.map((r,i)=>`<div class="role"><div class="rtitle">${r.emoji} ${r.name}</div><div class="rnames">${S.roleAssignments[i].map(x=>`${esc(x.name||'미배정')} ${x.done?'<span class="done">✓</span>':''}`).join("<br>")}</div></div>`).join("")}</div></div>
+   </div>
+  </div>`;
+}
+window.addEventListener("storage",()=>{S=load();render()});
+render();
+interval=setInterval(()=>{S=load();render()},700);
+</script></body></html>
